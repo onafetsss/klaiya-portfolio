@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucid Outreach Engine — Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0A0F1E;
+    --bg-alt:    #0D1220;
+    --bg-deep:   #080C18;
+    --blue:      #3b82f6;
+    --indigo:    #6366f1;
+    --blue-lt:   #60a5fa;
+    --indigo-lt: #a5b4fc;
+    --purple:    #8b5cf6;
+    --purple-lt: #c084fc;
+    --orange:    #fb923c;
+    --yellow:    #fbbf24;
+    --green:     #00c758;
+    --pink:      #f472b6;
+    --red:       #fb2c36;
+    --fg:        #F8FAFC;
+    --text2:     #9CA3AF;
+    --text3:     #6a7282;
+    --border:    rgba(255,255,255,0.06);
+    --border2:   rgba(255,255,255,0.05);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Aurora blobs */
+  body::before {
+    content: '';
+    position: fixed; top: -250px; left: -250px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(59,130,246,0.07) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; bottom: -250px; right: -250px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(99,102,241,0.07) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .shell { position: relative; z-index: 1; }
+
+  /* ─── HEADER ──────────────────────────────────────────────── */
+  header {
+    background: rgba(13,18,32,0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 13px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 15px; letter-spacing: -0.3px;
+  }
+  .logo-mark {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--blue), var(--indigo));
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .logo-sub { font-size: 11px; color: var(--text3); font-weight: 400; font-family: 'DM Sans', sans-serif; }
+
+  .header-right { display: flex; align-items: center; gap: 14px; }
+  .status-badge {
+    background: rgba(0,199,88,0.12);
+    border: 1px solid rgba(0,199,88,0.25);
+    color: var(--green);
+    padding: 4px 11px; border-radius: 20px;
+    font-size: 11px; font-weight: 500;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .status-dot {
+    width: 6px; height: 6px; background: var(--green);
+    border-radius: 50%; animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .last-run { font-size: 11px; color: var(--text3); }
+
+  /* ─── LAYOUT ──────────────────────────────────────────────── */
+  .main {
+    padding: 22px 28px 40px;
+    max-width: 1440px; margin: 0 auto;
+    transition: padding-right 0.36s cubic-bezier(0.4,0,0.2,1);
+  }
+  .main.drawer-open { padding-right: 488px; }
+
+  .section-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10.5px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--text3); margin-bottom: 11px;
+  }
+
+  /* ─── STATS ───────────────────────────────────────────────── */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 13px; margin-bottom: 26px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px 17px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--top-bar); border-radius: 2px 2px 0 0;
+  }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-bottom: 7px; font-weight: 500; }
+  .stat-val { font-family: 'Space Grotesk', sans-serif; font-size: 27px; font-weight: 700; line-height: 1; margin-bottom: 5px; }
+  .stat-sub { font-size: 11px; color: var(--text3); }
+  .delta { color: var(--green); }
+
+  /* ─── AGENTS ──────────────────────────────────────────────── */
+  .agents-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 13px; margin-bottom: 26px;
+  }
+  .agent-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .agent-card.running { border-color: rgba(59,130,246,0.3); }
+  .agent-card.done    { border-color: rgba(0,199,88,0.25); }
+
+  .agent-hd {
+    padding: 13px 15px 11px;
+    border-bottom: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .agent-name-row { display: flex; align-items: center; gap: 9px; }
+  .agent-icon { font-size: 15px; }
+  .agent-title { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; }
+  .agent-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+  .abadge {
+    padding: 3px 9px; border-radius: 20px;
+    font-size: 10.5px; font-weight: 500;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .abadge.running { background: rgba(59,130,246,0.12); color: var(--blue-lt); border: 1px solid rgba(59,130,246,0.25); }
+  .abadge.done    { background: rgba(0,199,88,0.12); color: var(--green); border: 1px solid rgba(0,199,88,0.22); }
+  .abadge.idle    { background: rgba(255,255,255,0.05); color: var(--text3); border: 1px solid var(--border); }
+  .adot { width: 5px; height: 5px; border-radius: 50%; }
+  .adot.running { background: var(--blue-lt); animation: pulse 1.4s infinite; }
+  .adot.done    { background: var(--green); }
+
+  .agent-stats {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--border2);
+  }
+  .astat {
+    flex: 1; text-align: center; padding: 9px 6px;
+    border-right: 1px solid var(--border2);
+  }
+  .astat:last-child { border-right: none; }
+  .astat-v { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; }
+  .astat-l { font-size: 9.5px; color: var(--text3); margin-top: 1px; }
+
+  /* Log viewer */
+  .log-viewer {
+    flex: 1; background: var(--bg-deep);
+    padding: 11px 13px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.75;
+    height: 195px; overflow-y: auto;
+  }
+  .log-viewer::-webkit-scrollbar { width: 3px; }
+  .log-viewer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.09); border-radius: 3px; }
+  .ll { display: flex; gap: 8px; }
+  .lt  { color: #3d4f66; flex-shrink: 0; }
+  .li  { color: var(--blue-lt); }
+  .lok { color: var(--green); }
+  .lw  { color: var(--yellow); }
+  .le  { color: var(--red); }
+  .ld  { color: #3d4f66; }
+  .lm  { color: var(--text2); }
+  .cursor {
+    display: inline-block; width: 6px; height: 11px;
+    background: var(--blue-lt); vertical-align: middle; margin-left: 2px;
+    animation: blink .75s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ─── MIDDLE ROW ──────────────────────────────────────────── */
+  .middle-row {
+    display: grid; grid-template-columns: 2fr 1fr;
+    gap: 13px; margin-bottom: 26px;
+  }
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 19px;
+  }
+  .card-hd {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 15px;
+  }
+  .card-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13.5px; font-weight: 600;
+  }
+  .card-sub { font-size: 11px; color: var(--text3); }
+
+  /* Funnel */
+  .funnel-row { display: flex; align-items: center; gap: 11px; margin-bottom: 9px; }
+  .funnel-row:last-child { margin-bottom: 0; }
+  .fl { font-size: 11.5px; color: var(--text2); width: 115px; flex-shrink: 0; }
+  .fb-wrap { flex: 1; height: 7px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+  .fb { height: 100%; border-radius: 4px; }
+  .fc { font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; width: 42px; text-align: right; }
+  .fp { font-size: 11px; color: var(--text3); width: 38px; text-align: right; }
+
+  /* Verticals */
+  .vert-item { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
+  .vert-item:last-of-type { margin-bottom: 0; }
+  .vert-ico { font-size: 17px; width: 26px; text-align: center; }
+  .vert-info { flex: 1; }
+  .vert-name { font-size: 12.5px; font-weight: 500; margin-bottom: 4px; }
+  .vert-bar-bg { height: 4px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; }
+  .vert-bar { height: 100%; border-radius: 3px; }
+  .vert-ct { font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+  .divider { border: none; border-top: 1px solid var(--border2); margin: 17px 0; }
+
+  /* Warm-up */
+  .warmup-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+  .warmup-bar-bg { height: 5px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; margin-bottom: 5px; }
+  .warmup-bar { height: 100%; background: linear-gradient(90deg, var(--blue), var(--indigo)); border-radius: 3px; }
+  .warmup-foot { display: flex; justify-content: space-between; font-size: 11px; }
+
+  /* ─── LEADS TABLE ─────────────────────────────────────────── */
+  .table-wrap {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .table-hd {
+    padding: 15px 19px;
+    border-bottom: 1px solid var(--border2);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-size: 10.5px; font-weight: 600; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--text3);
+    padding: 9px 16px; text-align: left;
+    border-bottom: 1px solid var(--border2);
+    background: rgba(255,255,255,0.02);
+  }
+  td {
+    padding: 11px 16px; font-size: 12.5px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    color: var(--text2); vertical-align: middle;
+  }
+  .lead-row { cursor: pointer; transition: background .12s; }
+  .lead-row:hover td { background: rgba(59,130,246,0.04); }
+  .lead-row.active td { background: rgba(59,130,246,0.08); }
+  .lead-row.active td:first-child { border-left: 2px solid var(--blue); padding-left: 14px; }
+  tr:last-child td { border-bottom: none; }
+
+  .co-name { color: var(--fg); font-weight: 500; font-size: 13px; }
+  .co-sub  { font-size: 10.5px; color: var(--text3); margin-top: 1px; }
+  .vert-tag { font-size: 11px; color: var(--text3); }
+  .pdf-link { font-size: 11px; color: var(--blue); text-decoration: none; }
+  .pdf-link:hover { text-decoration: underline; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 20px;
+    font-size: 10.5px; font-weight: 500; white-space: nowrap;
+  }
+  .b-scraped    { background: rgba(59,130,246,0.12); color: var(--blue-lt); border: 1px solid rgba(59,130,246,0.22); }
+  .b-researched { background: rgba(99,102,241,0.12); color: var(--indigo-lt); border: 1px solid rgba(99,102,241,0.22); }
+  .b-deck       { background: rgba(139,92,246,0.12); color: var(--purple-lt); border: 1px solid rgba(139,92,246,0.22); }
+  .b-emailed    { background: rgba(251,146,60,0.12); color: var(--orange); border: 1px solid rgba(251,146,60,0.22); }
+  .b-replied    { background: rgba(0,199,88,0.12); color: var(--green); border: 1px solid rgba(0,199,88,0.22); }
+  .b-booked     { background: rgba(244,114,182,0.12); color: var(--pink); border: 1px solid rgba(244,114,182,0.22); }
+
+  /* ─── DRAWER ──────────────────────────────────────────────── */
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 460px;
+    background: var(--bg-alt);
+    border-left: 1px solid rgba(255,255,255,0.08);
+    z-index: 200; display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.36s cubic-bezier(0.4,0,0.2,1);
+  }
+  .drawer.open { transform: translateX(0); }
+
+  .drawer-hd {
+    padding: 17px 19px 14px; position: relative;
+    border-bottom: 1px solid var(--border2);
+    background: rgba(8,12,24,0.5);
+    flex-shrink: 0;
+  }
+  .drawer-close {
+    position: absolute; top: 15px; right: 16px;
+    width: 26px; height: 26px; border-radius: 6px;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    color: var(--text2); font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .14s;
+  }
+  .drawer-close:hover { background: rgba(255,255,255,0.1); }
+  .drawer-co { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 5px; padding-right: 32px; }
+  .drawer-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .drawer-loc { font-size: 11.5px; color: var(--text3); }
+  .drawer-site { font-size: 11.5px; color: var(--blue); }
+
+  .drawer-body { flex: 1; overflow-y: auto; padding: 0 19px 20px; }
+  .drawer-body::-webkit-scrollbar { width: 3px; }
+  .drawer-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+
+  .dsec { padding-top: 18px; }
+  .dsec-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10.5px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text3); margin-bottom: 11px;
+  }
+
+  /* Contact */
+  .contact-row { display: flex; gap: 9px; }
+  .contact-item {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px; flex: 1;
+  }
+  .contact-lbl { font-size: 9.5px; color: var(--text3); text-transform: uppercase; letter-spacing: .09em; margin-bottom: 4px; }
+  .contact-val { font-size: 12px; color: var(--fg); font-weight: 500; }
+
+  /* Score */
+  .score-block {
+    background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.15);
+    border-radius: 10px; padding: 13px; display: flex; align-items: center; gap: 13px;
+  }
+  .score-num { font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; color: var(--blue-lt); line-height: 1; flex-shrink: 0; }
+  .score-lbl { font-size: 12.5px; color: var(--text2); margin-bottom: 3px; }
+  .score-why { font-size: 11px; color: var(--text3); line-height: 1.5; }
+
+  /* Research */
+  .res-block {
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 8px; padding: 12px 13px; margin-bottom: 9px;
+  }
+  .res-block p { font-size: 12.5px; color: var(--text2); line-height: 1.65; }
+
+  .source-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 20px; padding: 3px 9px;
+    font-size: 10px; color: var(--indigo-lt); margin-bottom: 10px;
+  }
+
+  .pain-list { list-style: none; }
+  .pain-list li {
+    font-size: 12px; color: var(--text2); padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: flex-start; gap: 8px; line-height: 1.55;
+  }
+  .pain-list li:last-child { border-bottom: none; }
+  .pain-list li::before { content: '→'; color: var(--orange); flex-shrink: 0; margin-top: 1px; }
+
+  .comp-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .comp-chip {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px; padding: 4px 10px; font-size: 11px; color: var(--text2);
+  }
+
+  /* Service cards */
+  .svc-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px; padding: 13px; margin-bottom: 9px;
+    position: relative; overflow: hidden;
+  }
+  .svc-card:last-child { margin-bottom: 0; }
+  .svc-card::before {
+    content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+    background: var(--svc-accent); border-radius: 3px 0 0 3px;
+  }
+  .svc-hd { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .svc-name { font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; font-weight: 600; padding-right: 8px; }
+  .svc-roi { font-family: 'Space Grotesk', sans-serif; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .svc-problem { font-size: 11.5px; color: var(--text3); margin-bottom: 5px; }
+  .svc-what { font-size: 12px; color: var(--text2); line-height: 1.55; }
+
+  /* Drawer actions */
+  .drawer-actions {
+    padding: 13px 19px; border-top: 1px solid var(--border2);
+    display: flex; gap: 8px; flex-shrink: 0;
+    background: var(--bg-alt);
+  }
+  .btn {
+    padding: 9px 15px; border-radius: 8px;
+    font-size: 12px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; border: none;
+    display: flex; align-items: center; gap: 5px;
+    transition: opacity .14s;
+  }
+  .btn:hover { opacity: .82; }
+  .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text2); border: 1px solid rgba(255,255,255,0.1); }
+  .btn-primary { background: linear-gradient(135deg, var(--blue), var(--indigo)); color: #fff; flex: 1; justify-content: center; }
+
+  /* ─── RESPONSIVE (added for mobile) ───────────────────────── */
+  @media (max-width: 900px) {
+    header { padding: 11px 16px; }
+    .main { padding: 18px 16px 36px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .agents-row { grid-template-columns: 1fr; gap: 10px; }
+    .middle-row { grid-template-columns: 1fr; gap: 10px; }
+  }
+  @media (max-width: 520px) {
+    .main { padding: 14px 12px 32px; }
+    .stat-val { font-size: 22px; }
+    .logo-sub { display: none; }
+    .last-run { display: none; }
+  }
+  /* prevent any accidental horizontal scroll */
+  html, body { max-width: 100%; overflow-x: hidden; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── HEADER ── -->
+  <header>
+    <div class="logo">
+      <div class="logo-mark">⚡</div>
+      Lucid Outreach Engine
+      <span class="logo-sub" style="margin-left:6px">/ Command Center</span>
+    </div>
+    <div class="header-right">
+      <div class="status-badge" id="header-status">
+        <div class="status-dot"></div>
+        <span id="header-status-text">2 Agents Running</span>
+      </div>
+      <div class="last-run">Last run: today 06:14 AM</div>
+    </div>
+  </header>
+
+  <div class="main" id="main">
+
+    <!-- ── STATS ── -->
+    <div class="section-label">Today's Numbers</div>
+    <div class="stats-row">
+      <div class="stat-card" style="--top-bar: linear-gradient(90deg,#3b82f6,#6366f1)">
+        <div class="stat-lbl">Total Leads</div>
+        <div class="stat-val" style="background:linear-gradient(90deg,#3b82f6,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent">1,247</div>
+        <div class="stat-sub"><span class="delta">+34 today</span></div>
+      </div>
+      <div class="stat-card" style="--top-bar:#6366f1">
+        <div class="stat-lbl">Decks Generated</div>
+        <div class="stat-val" style="color:#a5b4fc">312</div>
+        <div class="stat-sub"><span class="delta">+12 today</span></div>
+      </div>
+      <div class="stat-card" style="--top-bar:#fb923c">
+        <div class="stat-lbl">Emails Sent Today</div>
+        <div class="stat-val" style="color:#fb923c">48 <span style="font-size:14px;color:var(--text3);font-weight:400">/ 50</span></div>
+        <div class="stat-sub" style="color:var(--text3)">2 remaining</div>
+      </div>
+      <div class="stat-card" style="--top-bar:#00c758">
+        <div class="stat-lbl">Reply Rate</div>
+        <div class="stat-val" style="color:#00c758">2.4%</div>
+        <div class="stat-sub" style="color:var(--text3)">36 total replies</div>
+      </div>
+      <div class="stat-card" style="--top-bar:#f472b6">
+        <div class="stat-lbl">Calls Booked</div>
+        <div class="stat-val" style="color:#f472b6">7</div>
+        <div class="stat-sub"><span class="delta">+2 this week</span></div>
+      </div>
+    </div>
+
+    <!-- ── AGENTS ── -->
+    <div class="section-label">Live Scraping Agents</div>
+    <div class="agents-row">
+
+      <!-- Dental — Running -->
+      <div class="agent-card running">
+        <div class="agent-hd">
+          <div class="agent-name-row">
+            <div class="agent-icon">🦷</div>
+            <div>
+              <div class="agent-title">Dental / Medical</div>
+              <div class="agent-sub">Apify · Google Maps · PH</div>
+            </div>
+          </div>
+          <div class="abadge running"><div class="adot running"></div> Running</div>
+        </div>
+        <div class="agent-stats">
+          <div class="astat"><div class="astat-v" style="color:#60a5fa">34</div><div class="astat-l">Found today</div></div>
+          <div class="astat"><div class="astat-v" style="color:#a5b4fc">523</div><div class="astat-l">Total leads</div></div>
+          <div class="astat"><div class="astat-v" style="color:#00c758">91%</div><div class="astat-l">Email rate</div></div>
+          <div class="astat"><div class="astat-v" style="color:#fbbf24">$0.18</div><div class="astat-l">Run cost</div></div>
+        </div>
+        <div class="log-viewer" id="log-dental">
+          <div class="ll"><span class="lt">06:14:01</span><span class="li">[INFO]</span><span class="lm"> Agent started — Cebu City dental query</span></div>
+          <div class="ll"><span class="lt">06:14:03</span><span class="ld">[APIFY]</span><span class="lm"> Actor run started · ID: nwua9G</span></div>
+          <div class="ll"><span class="lt">06:14:08</span><span class="li">[INFO]</span><span class="lm"> Fetching page 1 of results...</span></div>
+          <div class="ll"><span class="lt">06:14:12</span><span class="lok">[OK]</span><span class="lm"> +8 leads scraped · email enrichment on</span></div>
+          <div class="ll"><span class="lt">06:14:19</span><span class="li">[INFO]</span><span class="lm"> Checking dedup — place_id UNIQUE</span></div>
+          <div class="ll"><span class="lt">06:14:21</span><span class="lok">[OK]</span><span class="lm"> 8 new · 0 duplicates · upserted to Supabase</span></div>
+          <div class="ll"><span class="lt">06:14:22</span><span class="li">[INFO]</span><span class="lm"> Fetching page 2 — Mandaue City...</span></div>
+          <div class="ll"><span class="lt">06:14:29</span><span class="lok">[OK]</span><span class="lm"> +6 leads scraped · 1 duplicate skipped</span></div>
+          <div class="ll"><span class="lt">06:14:33</span><span class="li">[INFO]</span><span class="lm"> Fetching page 3 — Lapu-Lapu City...</span></div>
+          <div class="ll"><span class="lt">06:14:41</span><span class="lok">[OK]</span><span class="lm"> +9 leads · Smile Bright Dental added</span></div>
+          <div class="ll"><span class="lt">06:14:44</span><span class="li">[INFO]</span><span class="lm"> Switching query → "orthodontics cebu"</span></div>
+          <div class="ll" id="dental-live"><span class="lt">06:14:47</span><span class="li">[INFO]</span><span class="lm"> Scraping in progress...<span class="cursor"></span></span></div>
+        </div>
+      </div>
+
+      <!-- Legal — Running -->
+      <div class="agent-card running">
+        <div class="agent-hd">
+          <div class="agent-name-row">
+            <div class="agent-icon">⚖️</div>
+            <div>
+              <div class="agent-title">Legal Services</div>
+              <div class="agent-sub">Apify · Google Maps · PH</div>
+            </div>
+          </div>
+          <div class="abadge running"><div class="adot running"></div> Running</div>
+        </div>
+        <div class="agent-stats">
+          <div class="astat"><div class="astat-v" style="color:#60a5fa">21</div><div class="astat-l">Found today</div></div>
+          <div class="astat"><div class="astat-v" style="color:#a5b4fc">411</div><div class="astat-l">Total leads</div></div>
+          <div class="astat"><div class="astat-v" style="color:#00c758">88%</div><div class="astat-l">Email rate</div></div>
+          <div class="astat"><div class="astat-v" style="color:#fbbf24">$0.12</div><div class="astat-l">Run cost</div></div>
+        </div>
+        <div class="log-viewer" id="log-legal">
+          <div class="ll"><span class="lt">06:14:02</span><span class="li">[INFO]</span><span class="lm"> Agent started — Makati law firms query</span></div>
+          <div class="ll"><span class="lt">06:14:05</span><span class="ld">[APIFY]</span><span class="lm"> Actor run started · ID: mK91bT</span></div>
+          <div class="ll"><span class="lt">06:14:11</span><span class="lok">[OK]</span><span class="lm"> +5 leads · Torres & Reyes added</span></div>
+          <div class="ll"><span class="lt">06:14:15</span><span class="lw">[WARN]</span><span class="lm"> 2 leads missing email — enrichment retry</span></div>
+          <div class="ll"><span class="lt">06:14:22</span><span class="lok">[OK]</span><span class="lm"> Enrichment resolved · 1/2 recovered</span></div>
+          <div class="ll"><span class="lt">06:14:28</span><span class="li">[INFO]</span><span class="lm"> Fetching page 2 — BGC law offices...</span></div>
+          <div class="ll"><span class="lt">06:14:35</span><span class="lok">[OK]</span><span class="lm"> +7 leads · 0 duplicates</span></div>
+          <div class="ll"><span class="lt">06:14:39</span><span class="li">[INFO]</span><span class="lm"> Switching query → "law firm Quezon City"</span></div>
+          <div class="ll"><span class="lt">06:14:44</span><span class="lok">[OK]</span><span class="lm"> +5 leads · ClearPath Legal added</span></div>
+          <div class="ll" id="legal-live"><span class="lt">06:14:47</span><span class="li">[INFO]</span><span class="lm"> Fetching page 3...<span class="cursor"></span></span></div>
+        </div>
+      </div>
+
+      <!-- Real Estate — Done -->
+      <div class="agent-card done">
+        <div class="agent-hd">
+          <div class="agent-name-row">
+            <div class="agent-icon">🏠</div>
+            <div>
+              <div class="agent-title">Real Estate</div>
+              <div class="agent-sub">Apify · Google Maps · PH</div>
+            </div>
+          </div>
+          <div class="abadge done"><div class="adot done"></div> Done</div>
+        </div>
+        <div class="agent-stats">
+          <div class="astat"><div class="astat-v" style="color:#00c758">18</div><div class="astat-l">Found today</div></div>
+          <div class="astat"><div class="astat-v" style="color:#a5b4fc">313</div><div class="astat-l">Total leads</div></div>
+          <div class="astat"><div class="astat-v" style="color:#00c758">86%</div><div class="astat-l">Email rate</div></div>
+          <div class="astat"><div class="astat-v" style="color:#fbbf24">$0.09</div><div class="astat-l">Run cost</div></div>
+        </div>
+        <div class="log-viewer">
+          <div class="ll"><span class="lt">06:13:55</span><span class="li">[INFO]</span><span class="lm"> Agent started — Manila realty query</span></div>
+          <div class="ll"><span class="lt">06:13:58</span><span class="ld">[APIFY]</span><span class="lm"> Actor run started · ID: pQ72xR</span></div>
+          <div class="ll"><span class="lt">06:14:06</span><span class="lok">[OK]</span><span class="lm"> +7 leads · Prestige Realty added</span></div>
+          <div class="ll"><span class="lt">06:14:14</span><span class="lok">[OK]</span><span class="lm"> +6 leads · Apex Property Group added</span></div>
+          <div class="ll"><span class="lt">06:14:19</span><span class="lw">[WARN]</span><span class="lm"> Rate limit hit — backing off 8s</span></div>
+          <div class="ll"><span class="lt">06:14:27</span><span class="li">[INFO]</span><span class="lm"> Resuming — Cebu realty query</span></div>
+          <div class="ll"><span class="lt">06:14:34</span><span class="lok">[OK]</span><span class="lm"> +5 leads · 1 duplicate skipped</span></div>
+          <div class="ll"><span class="lt">06:14:39</span><span class="lok">[OK]</span><span class="lm"> 18 leads upserted · Supabase confirmed</span></div>
+          <div class="ll"><span class="lt">06:14:40</span><span class="lok">[DONE]</span><span style="color:#00c758"> Run complete · $0.09 · 18 new leads</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── FUNNEL + VERTICALS ── -->
+    <div class="middle-row">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">Pipeline Funnel</div>
+          <span class="card-sub">All time</span>
+        </div>
+        <div class="funnel-row"><div class="fl">Scraped</div><div class="fb-wrap"><div class="fb" style="width:100%;background:linear-gradient(90deg,#3b82f6,#6366f1)"></div></div><div class="fc" style="color:#60a5fa">1,247</div><div class="fp">100%</div></div>
+        <div class="funnel-row"><div class="fl">Researched</div><div class="fb-wrap"><div class="fb" style="width:79%;background:#6366f1"></div></div><div class="fc" style="color:#a5b4fc">985</div><div class="fp">79%</div></div>
+        <div class="funnel-row"><div class="fl">Deck Generated</div><div class="fb-wrap"><div class="fb" style="width:56%;background:#8b5cf6"></div></div><div class="fc" style="color:#c084fc">697</div><div class="fp">56%</div></div>
+        <div class="funnel-row"><div class="fl">Emailed</div><div class="fb-wrap"><div class="fb" style="width:44%;background:#fb923c"></div></div><div class="fc" style="color:#fb923c">543</div><div class="fp">44%</div></div>
+        <div class="funnel-row"><div class="fl">Opened</div><div class="fb-wrap"><div class="fb" style="width:24%;background:#fbbf24"></div></div><div class="fc" style="color:#fbbf24">130</div><div class="fp">24%</div></div>
+        <div class="funnel-row"><div class="fl">Replied</div><div class="fb-wrap"><div class="fb" style="width:7%;background:#00c758"></div></div><div class="fc" style="color:#00c758">36</div><div class="fp">2.4%</div></div>
+        <div class="funnel-row"><div class="fl">Booked</div><div class="fb-wrap"><div class="fb" style="width:2%;background:#f472b6"></div></div><div class="fc" style="color:#f472b6">7</div><div class="fp">0.6%</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="card-title">By Vertical</div></div>
+        <div class="vert-item">
+          <div class="vert-ico">🦷</div>
+          <div class="vert-info"><div class="vert-name">Dental / Medical</div><div class="vert-bar-bg"><div class="vert-bar" style="width:42%;background:#3b82f6"></div></div></div>
+          <div class="vert-ct" style="color:#60a5fa">523 <span style="font-size:10px;color:var(--text3)">leads</span></div>
+        </div>
+        <div class="vert-item">
+          <div class="vert-ico">⚖️</div>
+          <div class="vert-info"><div class="vert-name">Legal Services</div><div class="vert-bar-bg"><div class="vert-bar" style="width:33%;background:#6366f1"></div></div></div>
+          <div class="vert-ct" style="color:#a5b4fc">411 <span style="font-size:10px;color:var(--text3)">leads</span></div>
+        </div>
+        <div class="vert-item">
+          <div class="vert-ico">🏠</div>
+          <div class="vert-info"><div class="vert-name">Real Estate</div><div class="vert-bar-bg"><div class="vert-bar" style="width:25%;background:#8b5cf6"></div></div></div>
+          <div class="vert-ct" style="color:#c084fc">313 <span style="font-size:10px;color:var(--text3)">leads</span></div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="card-title" style="font-size:12.5px;margin-bottom:10px">Domain Warm-up</div>
+        <div class="warmup-label">Phase 5 gate: <span style="color:#fbbf24">Jun 23, 2026</span></div>
+        <div class="warmup-bar-bg"><div class="warmup-bar" style="width:36%"></div></div>
+        <div class="warmup-foot">
+          <span style="color:var(--text3)">Day 10 of 28</span>
+          <span style="color:#60a5fa">18 days left</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LEADS TABLE ── -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;">
+      <div class="section-label" style="margin-bottom:0">Lead Pipeline</div>
+      <div style="font-size:11px;color:var(--text3)">Click any row to open profile</div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-hd">
+        <div class="card-title">Recent Leads</div>
+        <div class="card-sub">Showing 6 · newest first</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th><th>Vertical</th><th>Email</th><th>Stage</th><th>Deck</th><th>Added</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="lead-row" onclick="openProfile('smile', this)">
+            <td><div class="co-name">Smile Bright Dental Clinic</div><div class="co-sub">Cebu City, PH</div></td>
+            <td><span class="vert-tag">🦷 Dental</span></td>
+            <td>info@smilebrightdental.ph</td>
+            <td><span class="badge b-emailed">Emailed</span></td>
+            <td><a class="pdf-link" href="#" onclick="event.stopPropagation()">View PDF ↗</a></td>
+            <td>Jun 8</td>
+          </tr>
+          <tr class="lead-row" onclick="openProfile('torres', this)">
+            <td><div class="co-name">Torres & Reyes Law Partners</div><div class="co-sub">Makati, PH</div></td>
+            <td><span class="vert-tag">⚖️ Legal</span></td>
+            <td>contact@torresreyes.law</td>
+            <td><span class="badge b-deck">Deck Ready</span></td>
+            <td><a class="pdf-link" href="#" onclick="event.stopPropagation()">View PDF ↗</a></td>
+            <td>Jun 8</td>
+          </tr>
+          <tr class="lead-row" onclick="openProfile('prestige', this)">
+            <td><div class="co-name">Prestige Realty Group</div><div class="co-sub">BGC, PH</div></td>
+            <td><span class="vert-tag">🏠 Real Estate</span></td>
+            <td>hello@prestigerealty.ph</td>
+            <td><span class="badge b-researched">Researched</span></td>
+            <td style="color:var(--text3)">Pending</td>
+            <td>Jun 8</td>
+          </tr>
+          <tr class="lead-row" onclick="openProfile('lifesmile', this)">
+            <td><div class="co-name">LifeSmile Orthodontics</div><div class="co-sub">Quezon City, PH</div></td>
+            <td><span class="vert-tag">🦷 Dental</span></td>
+            <td>admin@lifesmile.ph</td>
+            <td><span class="badge b-replied">Replied ✓</span></td>
+            <td><a class="pdf-link" href="#" onclick="event.stopPropagation()">View PDF ↗</a></td>
+            <td>Jun 7</td>
+          </tr>
+          <tr class="lead-row" onclick="openProfile('clearpath', this)">
+            <td><div class="co-name">ClearPath Legal Solutions</div><div class="co-sub">Davao, PH</div></td>
+            <td><span class="vert-tag">⚖️ Legal</span></td>
+            <td>info@clearpathlaw.ph</td>
+            <td><span class="badge b-booked">🗓 Call Booked</span></td>
+            <td><a class="pdf-link" href="#" onclick="event.stopPropagation()">View PDF ↗</a></td>
+            <td>Jun 5</td>
+          </tr>
+          <tr class="lead-row" onclick="openProfile('apex', this)">
+            <td><div class="co-name">Apex Property Group</div><div class="co-sub">Manila, PH</div></td>
+            <td><span class="vert-tag">🏠 Real Estate</span></td>
+            <td>contact@apexproperty.ph</td>
+            <td><span class="badge b-emailed">Emailed</span></td>
+            <td><a class="pdf-link" href="#" onclick="event.stopPropagation()">View PDF ↗</a></td>
+            <td>Jun 5</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ── DRAWER ── -->
+<div class="drawer" id="drawer">
+  <div class="drawer-hd">
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    <div class="drawer-co" id="d-co"></div>
+    <div class="drawer-meta">
+      <span class="drawer-loc" id="d-loc"></span>
+      <span id="d-badge"></span>
+      <a class="drawer-site" id="d-site" href="#"></a>
+    </div>
+  </div>
+
+  <div class="drawer-body">
+
+    <div class="dsec">
+      <div class="dsec-title">Contact</div>
+      <div class="contact-row">
+        <div class="contact-item"><div class="contact-lbl">Email</div><div class="contact-val" id="d-email"></div></div>
+        <div class="contact-item"><div class="contact-lbl">Phone</div><div class="contact-val" id="d-phone"></div></div>
+      </div>
+    </div>
+
+    <div class="dsec">
+      <div class="dsec-title">Automation Score</div>
+      <div class="score-block">
+        <div class="score-num" id="d-score"></div>
+        <div>
+          <div class="score-lbl" id="d-score-lbl"></div>
+          <div class="score-why" id="d-score-why"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dsec">
+      <div class="dsec-title">Research</div>
+      <div class="source-tag">⚡ Perplexity Sonar · <span id="d-res-date"></span></div>
+      <div class="res-block"><p id="d-overview"></p></div>
+      <div class="dsec-title" style="margin-top:13px">Pain Points</div>
+      <div class="res-block"><ul class="pain-list" id="d-pains"></ul></div>
+      <div class="dsec-title" style="margin-top:13px">Top Competitors</div>
+      <div class="comp-row" id="d-comps"></div>
+    </div>
+
+    <div class="dsec">
+      <div class="dsec-title">Recommended Services</div>
+      <div id="d-svcs"></div>
+    </div>
+
+  </div>
+
+  <div class="drawer-actions">
+    <button class="btn btn-ghost">✉ Send Email</button>
+    <button class="btn btn-ghost">📄 View Deck</button>
+    <button class="btn btn-primary">📞 Mark Call Booked</button>
+  </div>
+</div>
+
+<script>
+// ── LEAD PROFILE DATA ──────────────────────────────────────────
+const P = {
+  smile: {
+    co:'Smile Bright Dental Clinic', loc:'📍 Cebu City, PH', site:'smilebrightdental.ph ↗',
+    badge:'<span class="badge b-emailed">Emailed</span>',
+    email:'info@smilebrightdental.ph', phone:'+63 32 412 8800',
+    score:'8.2', scoreLbl:'High automation potential',
+    scoreWhy:'Relies on front-desk staff for all patient comms. No CRM or follow-up system in place.',
+    resDate:'Jun 8, 2026',
+    overview:'Mid-sized dental clinic in Cebu City serving ~120 patients/week. Offers general dentistry, orthodontics, and cosmetic whitening. Relies entirely on walk-ins and Facebook posts for new patients — no automated lead capture or follow-up system.',
+    pains:['Missed calls during appointments mean lost new patients','No follow-up after consultations — drops to competitors with faster response','Facebook posts inconsistent — admin handles manually 2×/week','No system to re-engage cold leads or past patients'],
+    comps:['BrightSmile Dental Center','Cebu Orthodontic Clinic','Perfect Smile Studio','DentalCare Plus'],
+    svcs:[
+      {name:'Lead Speed-to-Contact Bot', roi:'4–8 appts/mo', accent:'#3b82f6', roiColor:'#60a5fa', problem:'Missed calls and slow replies mean patients book with competitors within minutes.', what:'Responds to every inquiry within 90 seconds via SMS/Messenger, qualifies the patient, and books the appointment automatically — even at 11pm.'},
+      {name:'Client Concierge Voice Agent', roi:'5–8 calls/wk captured', accent:'#6366f1', roiColor:'#a5b4fc', problem:'After-hours calls from new patients go to voicemail and never convert.', what:'AI answers after-hours calls, screens for appointment intent, collects patient details, and sends a confirmation SMS.'},
+      {name:'Social Media Content System', roi:'8–15 hrs saved/mo', accent:'#8b5cf6', roiColor:'#c084fc', problem:'Admin posts inconsistently — no strategy, no hooks, no patient education content.', what:'Generates a full monthly content calendar: before/afters, FAQ posts, promotional offers — ready to schedule on Facebook and Instagram.'},
+    ]
+  },
+  torres: {
+    co:'Torres & Reyes Law Partners', loc:'📍 Makati, PH', site:'torresreyes.law ↗',
+    badge:'<span class="badge b-deck">Deck Ready</span>',
+    email:'contact@torresreyes.law', phone:'+63 2 8812 4400',
+    score:'7.4', scoreLbl:'Strong automation fit',
+    scoreWhy:'High intake volume with manual qualification. No automated client onboarding or follow-up pipeline.',
+    resDate:'Jun 8, 2026',
+    overview:'Boutique law firm in Makati specializing in corporate law, contracts, and litigation. 8 attorneys, ~40 new client inquiries/month. Intake is entirely manual — a paralegal handles all initial calls and emails.',
+    pains:['High intake volume but no triage system — paralegals overwhelmed','Consultations booked without pre-qualifying client budget or case type','No automated follow-up for prospects who don\'t convert immediately','Manual document prep for client onboarding takes 2–3 hours per new client'],
+    comps:['SyCip Salazar Hernandez','Angara Abello Concepcion','Poblador Bautista & Reyes','DivinaLaw'],
+    svcs:[
+      {name:'Lead Speed-to-Contact Bot', roi:'10–15 hrs saved/mo', accent:'#3b82f6', roiColor:'#60a5fa', problem:'Paralegals spend hours manually qualifying inquiries that never convert.', what:'AI pre-qualifies every inquiry via chat — case type, budget, urgency — and routes only qualified prospects to the intake team.'},
+      {name:'Client Concierge Voice Agent', roi:'5–8 calls/wk captured', accent:'#6366f1', roiColor:'#a5b4fc', problem:'After-hours consultation requests go unanswered until the next business day.', what:'AI answers calls after hours, captures case details, and schedules a callback or consultation automatically.'},
+      {name:'Social Media Content System', roi:'8–12 hrs saved/mo', accent:'#8b5cf6', roiColor:'#c084fc', problem:'No content strategy — the firm is invisible online outside paid referrals.', what:'Monthly legal content calendar: know-your-rights posts, FAQ threads, LinkedIn articles — positioning the firm as the trusted local authority.'},
+    ]
+  },
+  prestige: {
+    co:'Prestige Realty Group', loc:'📍 BGC, PH', site:'prestigerealty.ph ↗',
+    badge:'<span class="badge b-researched">Researched</span>',
+    email:'hello@prestigerealty.ph', phone:'+63 2 8888 3300',
+    score:'9.1', scoreLbl:'Very high automation potential',
+    scoreWhy:'High lead volume from Lamudi and Facebook Ads with no speed-to-contact system. Prime automation candidate.',
+    resDate:'Jun 8, 2026',
+    overview:'Mid-to-luxury real estate brokerage in BGC with 22 agents. Generates ~200 leads/month via Lamudi, Facebook Ads, and referrals. Agents respond to leads within 4–6 hours on average — well above the industry 5-minute window.',
+    pains:['4–6hr average lead response time — prime competitors respond in under 5 minutes','Listing marketing assets created manually per agent — no consistency or speed','Open house attendees rarely followed up beyond one email','No system tracking which lead sources actually close into commissions'],
+    comps:['CBRE Philippines','Colliers International PH','KMC Savills','Santos Knight Frank'],
+    svcs:[
+      {name:'Lead Speed-to-Contact Bot', roi:'8–15 extra appts/mo', accent:'#3b82f6', roiColor:'#60a5fa', problem:'200 leads/month but a 4–6hr response time means most go cold before anyone calls back.', what:'Every Lamudi and Facebook lead gets an AI response within 90 seconds — qualifying budget, property type, and timeline before routing to an agent.'},
+      {name:'Listing Launch Machine', roi:'2–4 hrs saved/listing', accent:'#6366f1', roiColor:'#a5b4fc', problem:'Each new listing requires agents to manually write MLS remarks, social captions, and email blasts from scratch.', what:'One trigger generates the full launch pack: MLS copy, Instagram caption, Facebook post, email blast, and ad variations — ready in 2 minutes.'},
+      {name:'Open House Follow-Up System', roi:'2–8 showings/event', accent:'#8b5cf6', roiColor:'#c084fc', problem:'Sign-in sheets go cold because agents forget to follow up within 24 hours.', what:'Automated personalized follow-up to every attendee — thank-you, property FAQ answers, and similar listings — converting sign-ins into private showings.'},
+    ]
+  },
+  lifesmile: {
+    co:'LifeSmile Orthodontics', loc:'📍 Quezon City, PH', site:'lifesmile.ph ↗',
+    badge:'<span class="badge b-replied">Replied ✓</span>',
+    email:'admin@lifesmile.ph', phone:'+63 2 7902 6610',
+    score:'8.8', scoreLbl:'High automation potential',
+    scoreWhy:'Active patient base with zero re-engagement automation. Strong candidate for recall and referral systems.',
+    resDate:'Jun 7, 2026',
+    overview:'Orthodontic specialist clinic in QC with 2 orthodontists. ~80 active braces patients plus general dentistry walk-ins. Strong word-of-mouth but no system to generate referrals or re-engage past patients.',
+    pains:['No patient recall system — relies on patients remembering to book next visit','Referrals are ad hoc — no structured ask or reward system','Instagram account active but no content strategy beyond before/after photos','Consultations delayed 2–3 days because scheduling is all manual'],
+    comps:['Orthodontic Associates QC','SmilePlus Orthodontics','CorrectSmile Clinic','BracesCenter PH'],
+    svcs:[
+      {name:'Lead Speed-to-Contact Bot', roi:'5–9 consults/mo', accent:'#3b82f6', roiColor:'#60a5fa', problem:'Patients DMing on Instagram about braces wait hours for a reply and book elsewhere.', what:'AI responds instantly to all inquiries — qualifies interest, shares pricing, and books the free consultation automatically.'},
+      {name:'Client Concierge Voice Agent', roi:'6–10 calls/wk', accent:'#6366f1', roiColor:'#a5b4fc', problem:'Calls during patient hours go to a busy front desk or voicemail.', what:'Voice AI handles inbound calls — answers FAQs about treatment duration and cost, books consultations, and sends reminders.'},
+      {name:'Social Media Content System', roi:'10–15 hrs saved/mo', accent:'#8b5cf6', roiColor:'#c084fc', problem:'Content is sporadic — Instagram is an untapped referral channel.', what:'Monthly content plan: transformation posts, myth-busting reels, referral offer posts — scheduled and ready to go.'},
+    ]
+  },
+  clearpath: {
+    co:'ClearPath Legal Solutions', loc:'📍 Davao, PH', site:'clearpathlaw.ph ↗',
+    badge:'<span class="badge b-booked">🗓 Call Booked</span>',
+    email:'info@clearpathlaw.ph', phone:'+63 82 305 1100',
+    score:'7.9', scoreLbl:'Strong automation fit',
+    scoreWhy:'Growing firm with no digital intake system. Heavy reliance on walk-ins and referrals from a single partner.',
+    resDate:'Jun 5, 2026',
+    overview:'Fast-growing small law firm in Davao City. 3 attorneys focusing on family law, labor cases, and notarial services. Walk-in heavy — no website contact form follow-up or digital intake funnel.',
+    pains:['Walk-in heavy practice with no system for online inquiry capture','Single partner handles all client acquisition — no leverage','No retainer follow-up system — clients go silent between case milestones','Zero digital presence beyond a Facebook page'],
+    comps:['Jimenez & Associates Law','Del Rosario Law Davao','Lagman Law Group','Perez Rances & Partners'],
+    svcs:[
+      {name:'Lead Speed-to-Contact Bot', roi:'6–12 consults/mo', accent:'#3b82f6', roiColor:'#60a5fa', problem:'Facebook inquiries sit unread while potential clients move to the next firm on their list.', what:'AI responds within 90 seconds to Facebook messages and web form submissions — pre-qualifies the case type and books a consultation.'},
+      {name:'Client Concierge Voice Agent', roi:'4–7 calls/wk captured', accent:'#6366f1', roiColor:'#a5b4fc', problem:'Davao office gets calls during court hearings — all go unanswered.', what:'AI voice agent covers all inbound calls, captures case details, and schedules a callback at the client\'s preferred time.'},
+      {name:'Social Media Content System', roi:'8–12 hrs saved/mo', accent:'#8b5cf6', roiColor:'#c084fc', problem:'No content strategy — the firm is invisible to people searching for legal help online.', what:'Monthly Davao-focused legal content: rights awareness posts, case type FAQs, community-law topics — positioning ClearPath as the go-to local firm.'},
+    ]
+  },
+  apex: {
+    co:'Apex Property Group', loc:'📍 Manila, PH', site:'apexproperty.ph ↗',
+    badge:'<span class="badge b-emailed">Emailed</span>',
+    email:'contact@apexproperty.ph', phone:'+63 2 8551 7700',
+    score:'8.6', scoreLbl:'High automation potential',
+    scoreWhy:'Large agent team generating high lead volume with no standardized follow-up protocol across agents.',
+    resDate:'Jun 5, 2026',
+    overview:'Established Manila real estate brokerage with 35+ agents covering Metro Manila condo, house & lot, and commercial. Generates ~300 leads/month via OLX, Lamudi, and direct referrals. No CRM — agents track leads in personal spreadsheets.',
+    pains:['No CRM — lead tracking in personal spreadsheets means deals fall through the cracks','No standard response time — some agents reply in minutes, others in days','Every listing launch is ad hoc — no consistency across agent marketing assets','Open house ROI unknown — no data on which events generate closings'],
+    comps:['RE/MAX Philippines','Century Properties','Megaworld Lifestyle Homes','Rockwell Land'],
+    svcs:[
+      {name:'Lead Speed-to-Contact Bot', roi:'12–20 extra appts/mo', accent:'#3b82f6', roiColor:'#60a5fa', problem:'300 leads/month with no consistent response protocol — the fastest agent wins, everyone else loses.', what:'Every lead from Lamudi/OLX/Facebook gets an AI response in 90 seconds, qualifies budget and property type, then routes to the right agent immediately.'},
+      {name:'Listing Launch Machine', roi:'2–4 hrs saved/listing', accent:'#6366f1', roiColor:'#a5b4fc', problem:'35 agents each creating their own listing marketing materials — inconsistent quality and massive time waste.', what:'One-click full launch pack per listing: MLS remarks, social posts, email blast, ad copy — standardized and branded across all agents.'},
+      {name:'Agent Pipeline Scoreboard', roi:'10–15 hrs saved/mo', accent:'#8b5cf6', roiColor:'#c084fc', problem:'Management has no visibility into which agents follow up, which leads stall, or which sources convert.', what:'Live dashboard tracking response times, follow-up rates, and source-to-close for every agent — shows exactly where to coach and what to fix.'},
+    ]
+  }
+};
+
+// ── DRAWER OPEN/CLOSE ──────────────────────────────────────────
+let activeRow = null;
+
+function openProfile(key, row) {
+  const p = P[key];
+  document.getElementById('d-co').textContent = p.co;
+  document.getElementById('d-loc').textContent = p.loc;
+  document.getElementById('d-site').textContent = p.site;
+  document.getElementById('d-badge').innerHTML = p.badge;
+  document.getElementById('d-email').textContent = p.email;
+  document.getElementById('d-phone').textContent = p.phone;
+  document.getElementById('d-score').textContent = p.score;
+  document.getElementById('d-score-lbl').textContent = p.scoreLbl;
+  document.getElementById('d-score-why').textContent = p.scoreWhy;
+  document.getElementById('d-res-date').textContent = p.resDate;
+  document.getElementById('d-overview').textContent = p.overview;
+  document.getElementById('d-pains').innerHTML = p.pains.map(t => `<li>${t}</li>`).join('');
+  document.getElementById('d-comps').innerHTML = p.comps.map(c => `<span class="comp-chip">${c}</span>`).join('');
+  document.getElementById('d-svcs').innerHTML = p.svcs.map(s => `
+    <div class="svc-card" style="--svc-accent:${s.accent}">
+      <div class="svc-hd">
+        <div class="svc-name">${s.name}</div>
+        <div class="svc-roi" style="color:${s.roiColor}">${s.roi}</div>
+      </div>
+      <div class="svc-problem">${s.problem}</div>
+      <div class="svc-what">${s.what}</div>
+    </div>`).join('');
+
+  if (activeRow) activeRow.classList.remove('active');
+  activeRow = row;
+  row.classList.add('active');
+
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('main').classList.add('drawer-open');
+  document.getElementById('drawer').querySelector('.drawer-body').scrollTop = 0;
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('main').classList.remove('drawer-open');
+  if (activeRow) { activeRow.classList.remove('active'); activeRow = null; }
+}
+
+// ── LIVE LOG STREAMING ─────────────────────────────────────────
+const dentalLogs = [
+  ['06:14:49','lok','[OK]',  '+4 leads scraped · LifeDent Cebu added'],
+  ['06:14:53','li', '[INFO]','Switching query → "pediatric dentist cebu"'],
+  ['06:14:59','lok','[OK]',  '+3 leads · 2 duplicates skipped'],
+  ['06:15:04','li', '[INFO]','Email enrichment — 3 websites crawled'],
+  ['06:15:08','lok','[OK]',  '3/3 emails found · upserted to Supabase'],
+  ['06:15:13','li', '[INFO]','Switching query → "dental clinic mandaue"'],
+  ['06:15:19','lok','[OK]',  '+5 leads · ApexDental Mandaue added'],
+  ['06:15:24','li', '[INFO]','Run target 50 leads — 39 found so far'],
+  ['06:15:30','lok','[OK]',  '+6 leads · CebuSmile Pediatrics added'],
+  ['06:15:35','li', '[INFO]','Switching query → "dental implants cebu"'],
+  ['06:15:41','lok','[OK]',  '+5 leads · 1 duplicate skipped · 50 target reached'],
+  ['06:15:43','lok','[DONE]','Run complete · $0.22 · 50 new leads'],
+];
+
+const legalLogs = [
+  ['06:14:51','lok','[OK]',  '+4 leads · Santos Law Office added'],
+  ['06:14:56','li', '[INFO]','Switching query → "notary public makati"'],
+  ['06:15:02','lw', '[WARN]','1 lead — no email found, skipping'],
+  ['06:15:07','lok','[OK]',  '+3 leads upserted · Reyes & Castillo added'],
+  ['06:15:12','li', '[INFO]','Switching query → "corporate lawyer BGC"'],
+  ['06:15:18','lok','[OK]',  '+4 leads · LexGroup BGC added'],
+  ['06:15:23','li', '[INFO]','Email enrichment running — 4 sites crawled'],
+  ['06:15:29','lok','[OK]',  '4/4 emails resolved · upserted to Supabase'],
+  ['06:15:34','li', '[INFO]','Switching query → "family lawyer quezon city"'],
+  ['06:15:40','lok','[OK]',  '+5 leads · 0 duplicates'],
+  ['06:15:45','li', '[INFO]','Run target 50 leads — 42 found so far'],
+];
+
+function appendLog(containerId, liveId, entries, idx) {
+  if (idx >= entries.length) return;
+  const [time, cls, tag, msg] = entries[idx];
+  const container = document.getElementById(containerId);
+  const live = document.getElementById(liveId);
+  if (!live || !container) return;
+
+  live.innerHTML = `<span class="lt">${time}</span><span class="${cls}">${tag}</span><span class="lm"> ${msg}</span>`;
+  live.removeAttribute('id');
+
+  const next = idx + 1;
+  if (next < entries.length) {
+    const nl = document.createElement('div');
+    nl.className = 'll'; nl.id = liveId;
+    nl.innerHTML = `<span class="lt">${entries[next][0]}</span><span class="li">[INFO]</span><span class="lm"> Scraping in progress...<span class="cursor"></span></span>`;
+    container.appendChild(nl);
+  }
+  container.scrollTop = container.scrollHeight;
+
+  // If final log is DONE, update header status
+  if (tag === '[DONE]') updateHeaderStatus();
+
+  setTimeout(() => appendLog(containerId, liveId, entries, next), 2200 + Math.random() * 1800);
+}
+
+function updateHeaderStatus() {
+  const runningCards = document.querySelectorAll('.agent-card.running .abadge.running');
+  const count = runningCards.length;
+  const txt = document.getElementById('header-status-text');
+  if (count === 0) txt.textContent = 'All Agents Idle';
+  else if (count === 1) txt.textContent = '1 Agent Running';
+  else txt.textContent = `${count} Agents Running`;
+}
+
+// Init
+document.querySelectorAll('.log-viewer').forEach(el => el.scrollTop = el.scrollHeight);
+setTimeout(() => appendLog('log-dental', 'dental-live', dentalLogs, 0), 1600);
+setTimeout(() => appendLog('log-legal',  'legal-live',  legalLogs,  0), 2300);
+</script>
+<a href="../index.html" style="position:fixed;left:18px;bottom:18px;z-index:9999;display:inline-flex;align-items:center;gap:7px;background:rgba(13,18,32,0.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.14);color:#fff;text-decoration:none;font-family:'DM Sans',system-ui,sans-serif;font-size:13px;font-weight:600;padding:9px 16px;border-radius:30px;box-shadow:0 8px 24px rgba(0,0,0,0.35);">← Back to portfolio</a>
+</body>
+</html>

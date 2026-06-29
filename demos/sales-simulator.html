@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Rep Call Simulator — Demo · Stefano D'Silva</title>
+<style>
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter', system-ui, -apple-system, sans-serif; background:#0f0a1e; color:#fff; min-height:100dvh; }
+  a { text-decoration:none; }
+  img { display:block; }
+
+  .demo-bar { background:#fff; border-bottom:1px solid #ede9ff; padding:10px 20px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:50; flex-wrap:wrap; }
+  .demo-back { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:#6C5DC4; padding:8px 14px; border:1.5px solid #d4c9ff; border-radius:8px; transition:background .15s; min-height:40px; }
+  .demo-back:hover { background:#f3f0ff; }
+  .demo-bar-meta { display:flex; flex-direction:column; }
+  .demo-bar-tag { font-size:9px; font-weight:800; letter-spacing:1px; color:#A24AC7; text-transform:uppercase; }
+  .demo-bar-title { font-size:14px; font-weight:800; color:#1a1427; }
+  .demo-bar-spacer { flex:1; }
+  .demo-bar-award { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#92670a; background:linear-gradient(90deg,#fff7e6,#fdeccb); border:1px solid #f0d089; padding:8px 13px; border-radius:20px; min-height:40px; }
+  .demo-bar-dl { font-size:12px; font-weight:700; color:#6b7280; padding:8px 14px; border-radius:8px; border:1.5px solid #ede9ff; min-height:40px; display:inline-flex; align-items:center; transition:color .15s,border-color .15s; }
+  .demo-bar-dl:hover { color:#6C5DC4; border-color:#d4c9ff; }
+
+  .deck { max-width:980px; margin:0 auto; padding:28px 20px 80px; }
+  .deck-intro { text-align:center; color:rgba(255,255,255,.6); font-size:13px; margin-bottom:22px; }
+  .deck-intro b { color:#fff; }
+  .slide { position:relative; margin-bottom:18px; border-radius:14px; overflow:hidden; box-shadow:0 14px 40px rgba(0,0,0,.45); background:#1a1233; }
+  .slide img { width:100%; height:auto; aspect-ratio:1400/788; }
+  .slide-num { position:absolute; top:12px; left:12px; background:rgba(15,10,30,.7); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); color:#fff; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; border:1px solid rgba(255,255,255,.15); }
+
+  @media (max-width:680px){
+    .demo-bar { padding:10px 14px; gap:8px; }
+    .demo-bar-award { order:3; width:100%; justify-content:center; font-size:11px; }
+    .deck { padding:18px 12px 64px; }
+    .slide { margin-bottom:12px; border-radius:10px; }
+  }
+</style>
+</head>
+<body>
+  <div class="demo-bar">
+    <a class="demo-back" href="../index.html">← Back to portfolio</a>
+    <div class="demo-bar-meta">
+      <span class="demo-bar-tag">Built · Sales Enablement</span>
+      <span class="demo-bar-title">Sales Rep Call Simulator</span>
+    </div>
+    <div class="demo-bar-spacer"></div>
+    <a class="demo-bar-award" href="https://www.linkedin.com/feed/update/urn:li:activity:7465934053842522112/" target="_blank" rel="noopener">🥉 3rd Place · Agora Voice AI Hackathon ↗</a>
+    <a class="demo-bar-dl" href="repready-deck.pdf" target="_blank" rel="noopener">PDF ↗</a>
+  </div>
+
+  <div class="deck">
+    <p class="deck-intro">The <b>RepReady</b> deck — a sales activation agent that simulates the exact call your rep is about to make, scores it, and coaches the improvement loop.</p>
+
+    <div class="slide"><span class="slide-num">1 / 15</span><img src="deck/slide-01.png" alt="RepReady deck slide 1" width="1400" height="788"></div>
+    <div class="slide"><span class="slide-num">2 / 15</span><img src="deck/slide-02.png" alt="RepReady deck slide 2" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">3 / 15</span><img src="deck/slide-03.png" alt="RepReady deck slide 3" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">4 / 15</span><img src="deck/slide-04.png" alt="RepReady deck slide 4" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">5 / 15</span><img src="deck/slide-05.png" alt="RepReady deck slide 5" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">6 / 15</span><img src="deck/slide-06.png" alt="RepReady deck slide 6" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">7 / 15</span><img src="deck/slide-07.png" alt="RepReady deck slide 7" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">8 / 15</span><img src="deck/slide-08.png" alt="RepReady deck slide 8" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">9 / 15</span><img src="deck/slide-09.png" alt="RepReady deck slide 9" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">10 / 15</span><img src="deck/slide-10.png" alt="RepReady deck slide 10" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">11 / 15</span><img src="deck/slide-11.png" alt="RepReady deck slide 11" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">12 / 15</span><img src="deck/slide-12.png" alt="RepReady deck slide 12" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">13 / 15</span><img src="deck/slide-13.png" alt="RepReady deck slide 13" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">14 / 15</span><img src="deck/slide-14.png" alt="RepReady deck slide 14" width="1400" height="788" loading="lazy"></div>
+    <div class="slide"><span class="slide-num">15 / 15</span><img src="deck/slide-15.png" alt="RepReady deck slide 15" width="1400" height="788" loading="lazy"></div>
+  </div>
+</body>
+</html>
